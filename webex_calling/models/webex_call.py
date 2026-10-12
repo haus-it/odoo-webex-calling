@@ -57,13 +57,13 @@ class WebexCall(models.Model):
     partner_id = fields.Many2one("res.partner", index=True, ondelete="set null")
     resolved = fields.Boolean(compute="_compute_resolved", store=True)
 
-    _sql_constraints = [
-        # The importer runs again after a failed night. Without this the
-        # second run would double every record it already had, and every
-        # report built on top would quietly double with it.
-        ("report_id_uniq", "unique(connection_id, report_id)",
-         "This call detail record has already been imported."),
-    ]
+    # The importer runs again after a failed night. Without this the
+    # second run would double every record it already had, and every
+    # report built on top would quietly double with it.
+    _report_id_uniq = models.Constraint(
+        "unique(connection_id, report_id)",
+        "This call detail record has already been imported.",
+    )
 
     @api.depends("partner_id")
     def _compute_resolved(self):

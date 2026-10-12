@@ -40,7 +40,7 @@ than that cannot be filled afterwards - see the README.
     "images": ["static/description/banner.png"],
     "license": "LGPL-3",
     "category": "Productivity/Telephony",
-    "version": "18.0.1.0.0",
+    "version": "19.0.1.0.0",
     "depends": ["base", "phone_validation", "mail"],
     "external_dependencies": {"python": ["requests"]},
     "data": [

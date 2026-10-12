@@ -48,7 +48,7 @@
                 <separator/>
                 <filter name="unresolved" string="Caller unknown"
                         domain="[('partner_id','=',False)]"/>
-                <group expand="0" string="Group by">
+                <group>
                     <filter name="g_partner" string="Partner"
                             context="{'group_by':'partner_id'}"/>
                     <filter name="g_user" string="User"

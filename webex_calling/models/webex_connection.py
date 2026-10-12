@@ -236,9 +236,12 @@ class WebexConnection(models.Model):
             return None
 
         for variant in _variants(digits):
-            found = partner.search(
-                ["|", ("phone", "ilike", variant), ("mobile", "ilike", variant)],
-                limit=2)
+            domain = _phone_domain(partner._fields, variant)
+
+            if domain is None:
+                return None
+
+            found = partner.search(domain, limit=2)
 
             # Exactly one hit, or nothing. Two partners sharing a number
             # means a head office line - naming one of them at random would
@@ -247,6 +250,29 @@ class WebexConnection(models.Model):
                 return found
 
         return None
+
+
+# The phone fields a partner MAY have. Which of them it really has depends on
+# the Odoo release: "mobile" is gone from res.partner in Odoo 19. A domain
+# that names a field the model does not have is not a miss - it is an error
+# on every single lookup. So the fields are asked for, not assumed.
+PHONE_FIELDS = ("phone", "mobile")
+
+
+def _phone_domain(available, variant):
+    """The search domain over the phone fields that exist, or None.
+
+    ``available`` is anything that answers ``in`` - the model's ``_fields``
+    in Odoo, a plain set in the tests.
+    """
+    present = [name for name in PHONE_FIELDS if name in available]
+
+    if not present:
+        return None
+
+    domain = ["|"] * (len(present) - 1)
+    domain += [(name, "ilike", variant) for name in present]
+    return domain
 
 
 def _variants(digits):

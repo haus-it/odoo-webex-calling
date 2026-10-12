@@ -51,13 +51,13 @@ module is mostly those facts, written down in code:
 
 ## Install
 
-This branch carries the module for **Odoo 18** at the repository root - the
+This branch carries the module for **Odoo 19** at the repository root - the
 layout the Odoo Apps store expects. Development happens on the `main`
-branch, which holds both version trees, the tests and the script that
+branch, which holds all version trees, the tests and the script that
 generates one tree from the other.
 
 ```bash
-git clone -b 18.0 https://github.com/haus-it/odoo-webex-calling.git
+git clone -b 19.0 https://github.com/haus-it/odoo-webex-calling.git
 pip install requests
 # then add the cloned folder to addons_path
 ```
@@ -171,7 +171,7 @@ language too - a log you cannot read is not an audit trail.
 * This module is written against Cisco's documented behaviour and our own
   production experience with exactly these endpoints — the traps in the
   table above are ones we have actually walked into.
-* **What is tested:** 27 offline tests, green against both version trees
+* **What is tested:** 32 offline tests, green against all version trees
   (see below). They cover the parts where being wrong is silent — column
   spellings, direction, answered, timestamps, number variants, the 12-hour
   slicing, the retention clamp, the scope lists.
@@ -184,7 +184,7 @@ language too - a log you cannot read is not an audit trail.
 ## Tests
 
 The offline test suite lives on the `main` branch (`tests/`), together with
-the instructions to run it against both version trees.
+the instructions to run it against all version trees.
 
 * Pull requests welcome on `main`, especially: other countries' number
   variants in `_variants()`, and Odoo 16 compatibility.
