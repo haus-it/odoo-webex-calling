@@ -62,6 +62,7 @@ const DE = {
         "Caller ID: Die Verbindung wurde beendet. Bitte über das Telefonsymbol neu verbinden.",
     "Caller ID is not reachable right now.": "Caller ID ist gerade nicht erreichbar.",
     "Connect again": "Neu verbinden",
+    "Odoo is not enabled for you in Caller ID. Your administrator sets the checkbox \"Odoo\" under Users.": "Odoo ist für Sie in Caller ID nicht freigeschaltet. Ihre Verwaltung setzt unter „Benutzer“ das Häkchen „Odoo“.",
     "Connected with Caller ID. Odoo now shows who is calling.":
         "Mit Caller ID verbunden. Odoo zeigt ab jetzt, wer anruft.",
     "Please allow pop-up windows for Odoo and try again.":

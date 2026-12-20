@@ -171,10 +171,12 @@ export const callerIdService = {
             if (s.length < 6 || !tel.length) {
                 return [];
             }
-            const letzte4 = s.slice(-4);
+            // The last four digits with any separators between them: "0162 322 60 49"
+            // keeps a space inside "6049", a plain ilike on "6049" missed it (20.12.2026).
+            const letzte4 = "%" + s.slice(-4).split("").join("%") + "%";
             const domain = tel.length === 2
-                ? ["|", [tel[0], "ilike", letzte4], [tel[1], "ilike", letzte4]]
-                : [[tel[0], "ilike", letzte4]];
+                ? ["|", [tel[0], "=ilike", letzte4], [tel[1], "=ilike", letzte4]]
+                : [[tel[0], "=ilike", letzte4]];
             const kandidaten = await orm.searchRead("res.partner", domain, lesbar.concat(tel), { limit: 80 });
 
             return kandidaten
@@ -383,6 +385,16 @@ export const callerIdService = {
                     trennenLokal();
                     notification.add(tx("Caller ID: the connection was ended. Connect again via the phone icon."), { type: "warning" });
                     return;
+                }
+                // Checkbox "Odoo" removed in Caller ID: the key rests, the
+                // connection stays and works again once it is set (20.12.2026).
+                if (r.status === 403) {
+                    const d = await r.json().catch(() => ({}));
+                    if (d && d.frei === false) {
+                        state.fehler = tx("Odoo is not enabled for you in Caller ID. Your administrator sets the checkbox \"Odoo\" under Users.");
+                        planen(60);
+                        return;
+                    }
                 }
                 if (r.ok) {
                     const d = await r.json();
