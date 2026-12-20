@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Copyright (c) 2026 Mentor GmbH, Am Hoppenhof 30a, 33104 Paderborn
+  Caller ID - https://caller-id.app
+  Published under the GNU Lesser General Public License v3.
+-->
+<templates xml:space="preserve">
+    <t t-name="callerid_webex_calling.Systray">
+        <div class="o_callerid_systray o-dropdown position-relative" t-ref="wurzel">
+            <button type="button" class="o_nav_entry btn btn-link" t-on-click="umschalten"
+                    title="Webex Calling" aria-label="Webex Calling">
+                <i class="fa fa-phone" t-att-class="state.verbunden ? (state.fehler ? 'text-warning' : 'text-success') : ''"/>
+            </button>
+            <div t-if="ui.offen" class="o_callerid_panel dropdown-menu show shadow">
+                <div class="o_callerid_panel_titel">Webex Calling for Odoo</div>
+                <t t-if="state.verbunden">
+                    <div class="small">
+                        <i class="fa fa-check-circle text-success me-1"/>
+                        <span t-esc="tx('Connected with Caller ID')"/>
+                        <t t-if="state.name"> · <span t-esc="state.name"/></t>
+                    </div>
+                    <div class="small text-warning mt-1" t-if="state.fehler" t-esc="state.fehler"/>
+                    <div class="small text-muted mt-2" t-esc="tx('When Webex rings, Odoo shows who is calling. Every phone number in Odoo dials through Caller ID.')"/>
+                    <!-- GF 20.12.2026: Steht dort „nicht erreichbar“, muss man sich neu verbinden koennen. -->
+                    <div class="d-flex flex-wrap gap-2 align-items-center mt-2">
+                        <button t-if="state.fehler" type="button" class="btn btn-primary btn-sm" t-on-click="verbinden" t-esc="tx('Connect again')"/>
+                        <button type="button" class="btn btn-link btn-sm px-0" t-on-click="trennen" t-esc="tx('Disconnect')"/>
+                    </div>
+                </t>
+                <t t-else="">
+                    <div class="small text-muted" t-esc="tx('Connect once with your Caller ID account. Then Odoo shows who is calling the moment Webex rings.')"/>
+                    <button type="button" class="btn btn-primary btn-sm mt-2" t-on-click="verbinden" t-esc="tx('Connect with Caller ID')"/>
+                    <div class="small text-muted mt-2"><t t-esc="tx('No account yet?')"/> <a href="https://caller-id.app" target="_blank" rel="noopener">caller-id.app</a></div>
+                </t>
+            </div>
+        </div>
+    </t>
+</templates>

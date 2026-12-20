@@ -1,0 +1,352 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Copyright (c) 2026 Mentor GmbH, Am Hoppenhof 30a, 33104 Paderborn
+  Caller ID - https://caller-id.app
+  Published under the GNU Lesser General Public License v3.
+
+  The WhatsApp chat of Caller ID in Odoo Discuss.
+-->
+<templates xml:space="preserve">
+
+    <!-- ============================================================ -->
+    <!-- The section "WhatsApp" in the sidebar                        -->
+    <!-- ============================================================ -->
+    <t t-name="callerid_webex_calling.WaLeiste">
+        <div t-if="s.frei" class="o_cid_wa o_cid_wa_leiste d-flex flex-column" t-att-class="{ 'o_cid_wa_mobil': props.mobil }">
+
+            <!-- compact sidebar: one icon with the number of unread conversations -->
+            <button t-if="kompakt" type="button" class="o-mail-DiscussSidebar-item btn border-0 position-relative mx-2 my-1 py-2 d-flex justify-content-center o_cid_wa_kompakt"
+                    t-att-class="{ 'o-active': s.aktiv }" title="WhatsApp" aria-label="WhatsApp" t-on-click="kompaktKlick">
+                <i class="fa fa-whatsapp fa-lg"/>
+                <span t-if="ungelesen" class="badge rounded-pill o-discuss-badge position-absolute o_cid_wa_kbadge" t-esc="ungelesen"/>
+            </button>
+
+            <t t-else="">
+                <!-- header like Discuss' own categories -->
+                <div t-if="!props.mobil" class="o-mail-DiscussSidebarCategory d-flex align-items-center rounded opacity-trigger-hover mt-1 ms-4 me-2 pe-1 ps-1 position-relative">
+                    <button type="button" class="btn btn-link text-reset flex-grow-1 d-flex align-items-baseline p-0 text-start o-gap-0_5" t-on-click="() => this.wa.aufklappen()" t-att-aria-expanded="s.aufgeklappt ? 'true' : 'false'">
+                        <i class="o-xsmaller fa-fw position-absolute ms-n3 align-self-center o-mt-0_5" t-att-class="s.aufgeklappt ? 'oi oi-chevron-down' : 'oi oi-chevron-right'"/>
+                        <span class="smaller d-flex align-items-center gap-1"><i class="fa fa-whatsapp o_cid_wa_gruen"/> WhatsApp</span>
+                    </button>
+                    <button type="button" class="btn btn-link p-0 px-1 text-reset opacity-75 opacity-100-hover" t-att-title="tx('New WhatsApp conversation')" t-att-aria-label="tx('New WhatsApp conversation')" t-on-click="neu">
+                        <i class="oi oi-plus"/>
+                    </button>
+                    <span t-if="!s.aufgeklappt and ungelesen" class="o-mail-DiscussSidebar-badge shadow-sm badge rounded-pill o-discuss-badge fw-bold me-1" t-esc="ungelesen"/>
+                </div>
+
+                <t t-if="s.aufgeklappt or props.mobil">
+                    <!-- Caller ID not reachable: said, never silent -->
+                    <div t-if="s.stoerung" class="o_cid_wa_stoerung small mx-3 my-1" role="status">
+                        <i class="fa fa-plug me-1"/><t t-esc="s.stoerung"/>
+                    </div>
+
+                    <!-- new conversation: name from Odoo or a number -->
+                    <div t-if="s.neu or props.mobil" class="o_cid_wa_neu mx-3 my-1 position-relative">
+                        <input t-ref="neu" type="search" class="form-control form-control-sm"
+                               t-att-placeholder="props.mobil and !s.neu ? tx('Search or start: name or number') : tx('Name or phone number')"
+                               t-att-value="props.mobil and !s.neu ? s.suche : lokal.eingabe"
+                               t-on-input="eingabe"
+                               t-on-keydown="taste"/>
+                        <div t-if="lokal.treffer.length" class="o_cid_wa_treffer list-group shadow-sm">
+                            <button type="button" class="list-group-item list-group-item-action py-1 px-2 small" t-foreach="lokal.treffer" t-as="p" t-key="p.id" t-on-click="() => this.kontaktStarten(p)">
+                                <div class="fw-bold text-truncate" t-esc="p.display_name"/>
+                                <div class="text-muted" t-esc="wa.anzeige(p.phone_sanitized)"/>
+                            </button>
+                        </div>
+                        <div t-elif="s.neu and lokal.eingabe.trim().length > 4" class="form-text small">
+                            <t t-esc="tx('Enter to open the conversation')"/>
+                        </div>
+                    </div>
+
+                    <!-- search within the conversations -->
+                    <div t-if="!s.neu and !props.mobil and s.liste.length > 6" class="mx-3 my-1">
+                        <input type="search" class="form-control form-control-sm o_cid_wa_suche" t-att-placeholder="tx('Search WhatsApp')" t-att-value="s.suche" t-on-input="suchen"/>
+                    </div>
+
+                    <!-- filter: only where somebody is responsible at all -->
+                    <div t-if="s.zustaendigDa" class="o_cid_wa_filter d-flex gap-1 mx-3 my-1" role="tablist">
+                        <button type="button" class="btn btn-sm" role="tab" t-att-class="s.filter === 'alle' ? 'btn-secondary' : 'btn-light'" t-att-aria-selected="s.filter === 'alle' ? 'true' : 'false'" t-on-click="() => this.filtern('alle')" t-esc="tx('All')"/>
+                        <button type="button" class="btn btn-sm" role="tab" t-att-class="s.filter === 'mir' ? 'btn-secondary' : 'btn-light'" t-att-aria-selected="s.filter === 'mir' ? 'true' : 'false'" t-on-click="() => this.filtern('mir')" t-esc="tx('With me')"/>
+                        <button type="button" class="btn btn-sm" role="tab" t-att-class="s.filter === 'frei' ? 'btn-secondary' : 'btn-light'" t-att-aria-selected="s.filter === 'frei' ? 'true' : 'false'" t-on-click="() => this.filtern('frei')" t-esc="tx('Free')"/>
+                    </div>
+
+                    <div class="o_cid_wa_liste d-flex flex-column o-gap-0_5">
+                        <div t-if="!s.listeGeladen and s.listeLaedt" class="text-muted small mx-4 my-1"><i class="fa fa-circle-o-notch fa-spin me-1"/><t t-esc="tx('Loading…')"/></div>
+                        <div t-elif="s.listeGeladen and !gespraeche.length" class="text-muted small mx-4 my-1">
+                            <t t-if="s.suche" t-esc="tx('No conversation matches.')"/>
+                            <t t-elif="s.filter === 'mir'" t-esc="tx('No conversation is assigned to you.')"/>
+                            <t t-elif="s.filter === 'frei'" t-esc="tx('Every conversation has someone responsible.')"/>
+                            <t t-else="" t-esc="tx('No WhatsApp conversation yet.')"/>
+                        </div>
+                        <button t-foreach="gespraeche" t-as="g" t-key="g.nummer" type="button"
+                                class="o-mail-DiscussSidebar-item o_cid_wa_zeile btn border-0 rounded-2 d-flex align-items-center gap-2 text-start text-reset mx-2 px-2 py-1"
+                                t-att-class="{ 'o-active': s.aktiv and s.nummer === g.nummer, 'o_cid_wa_ungelesen': g.offen > 0, 'o_cid_wa_erledigt': g.erledigt }"
+                                t-on-click="() => this.oeffnen(g)">
+                            <span class="o_cid_wa_avatar flex-shrink-0" t-esc="initialen(g)"/>
+                            <span class="flex-grow-1 overflow-hidden">
+                                <span class="d-flex align-items-baseline gap-1">
+                                    <span class="o_cid_wa_name text-truncate flex-grow-1" t-esc="titel(g)"/>
+                                    <span class="o_cid_wa_zeit flex-shrink-0" t-esc="kurzZeit(g.zeit)"/>
+                                </span>
+                                <span t-if="unter(g)" class="o_cid_wa_unter d-block text-truncate" t-esc="unter(g)"/>
+                                <span t-if="props.mobil or g.offen" class="o_cid_wa_vorschau d-block text-truncate" t-esc="vorschau(g)"/>
+                            </span>
+                            <span t-if="g.offen" class="badge rounded-pill o-discuss-badge flex-shrink-0" t-esc="g.offen"/>
+                        </button>
+                    </div>
+                </t>
+            </t>
+        </div>
+    </t>
+
+    <!-- ============================================================ -->
+    <!-- The conversation                                              -->
+    <!-- ============================================================ -->
+    <t t-name="callerid_webex_calling.WaGespraech">
+        <div class="o_cid_wa o_cid_wa_pane d-flex flex-column flex-grow-1 h-100 overflow-hidden bg-view">
+
+            <!-- nothing chosen yet (compact sidebar, mobile): the list itself -->
+            <t t-if="!s.nummer">
+                <div class="d-flex flex-column flex-grow-1 overflow-auto py-2">
+                    <WaLeiste mobil="true"/>
+                </div>
+            </t>
+
+            <t t-else="">
+                <!-- header -->
+                <div class="o_cid_wa_kopf d-flex align-items-center gap-2 px-3 py-2 border-bottom">
+                    <button t-if="props.mobil" type="button" class="btn btn-link p-0 me-1" t-att-aria-label="tx('Back')" t-on-click="zurueck"><i class="oi oi-arrow-left"/></button>
+                    <span class="o_cid_wa_avatar o_cid_wa_avatar_gross flex-shrink-0" t-esc="kundeKuerzel"/>
+                    <div class="flex-grow-1 overflow-hidden">
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="fw-bold text-truncate" t-esc="titel"/>
+                            <span t-if="chip" class="o_cid_wa_chip" t-att-class="'o_cid_wa_chip_' + chip.art" t-esc="chip.text"/>
+                        </div>
+                        <div class="o_cid_wa_unter text-truncate">
+                            <t t-esc="unterzeile"/>
+                            <t t-if="g and g.fenster and !g.fremd">
+                                <span class="mx-1">·</span>
+                                <span t-if="fensterOffen" t-att-title="tx('Free replies are possible within 24 hours of the customer’s last message.')"><i class="fa fa-clock-o me-1"/><t t-esc="tx('reply window')"/> <t t-esc="rest"/></span>
+                                <span t-else="" class="text-warning"><i class="fa fa-lock me-1"/><t t-esc="tx('24-hour window closed')"/></span>
+                            </t>
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-center gap-1 flex-shrink-0 o_cid_wa_kopfknoepfe">
+                        <button t-if="kontakt" type="button" class="btn btn-sm btn-light" t-on-click="() => this.wa.kontaktOeffnen()"><i class="fa fa-user me-1"/><span class="o_cid_wa_text" t-esc="tx('Open contact')"/></button>
+                        <button t-elif="!wa.istKennung(s.nummer)" type="button" class="btn btn-sm btn-light" t-on-click="() => this.wa.kontaktAnlegen()"><i class="fa fa-user-plus me-1"/><span class="o_cid_wa_text" t-esc="tx('Create contact')"/></button>
+                        <button t-if="kannUebernehmen" type="button" class="btn btn-sm btn-primary" t-on-click="() => this.wa.uebernehmen()" t-esc="tx('Take over')"/>
+                        <div t-if="kannUebergeben" class="position-relative o_cid_wa_menue">
+                            <button type="button" class="btn btn-sm btn-light" t-on-click.stop="() => this.menue('uebergeben')" aria-haspopup="true" t-att-aria-expanded="lokal.menue === 'uebergeben' ? 'true' : 'false'"><i class="fa fa-share me-1"/><span class="o_cid_wa_text" t-esc="tx('Hand over')"/></button>
+                            <div t-if="lokal.menue === 'uebergeben'" class="dropdown-menu dropdown-menu-end show shadow o_cid_wa_dropdown">
+                                <div t-if="!s.kollegen" class="dropdown-item-text text-muted small"><i class="fa fa-circle-o-notch fa-spin"/></div>
+                                <t t-else="">
+                                    <button t-foreach="s.kollegen" t-as="k" t-key="k.id" type="button" class="dropdown-item" t-on-click="() => this.uebergeben(k)">
+                                        <t t-esc="k.name"/>
+                                                                            </button>
+                                    <div t-if="!s.kollegen.length" class="dropdown-item-text text-muted small" t-esc="tx('Nobody else has the chat.')"/>
+                                    <div class="dropdown-divider" t-if="z.meins"/>
+                                    <button t-if="z.meins" type="button" class="dropdown-item" t-on-click="abgeben" t-esc="tx('Release (unassigned again)')"/>
+                                </t>
+                            </div>
+                        </div>
+                        <button t-if="g and !g.fremd and !g.mitlesen and !istErledigt" type="button" class="btn btn-sm btn-light" t-att-title="tx('Mark the conversation as done. A new message from the customer opens it again.')" t-on-click="() => this.wa.erledigt(true)"><i class="fa fa-check me-1"/><span class="o_cid_wa_text" t-esc="tx('Done')"/></button>
+                        <button t-if="g and !g.fremd and !g.mitlesen and istErledigt" type="button" class="btn btn-sm btn-light" t-on-click="() => this.wa.erledigt(false)"><i class="fa fa-undo me-1"/><span class="o_cid_wa_text" t-esc="tx('Reopen')"/></button>
+                        <a t-if="!wa.istKennung(s.nummer)" class="btn btn-sm btn-success" t-att-href="'tel:' + s.nummer" t-att-title="tx('Call')" t-att-aria-label="tx('Call')"><i class="fa fa-phone"/></a>
+                    </div>
+                </div>
+
+                <!-- not allowed: Caller ID's own sentence -->
+                <div t-if="g and g.fremd" class="flex-grow-1 d-flex align-items-center justify-content-center p-4">
+                    <div class="text-center text-muted" style="max-width: 420px;">
+                        <i class="fa fa-lock fa-2x mb-2 d-block"/>
+                        <t t-esc="g.grund or tx('This conversation is assigned to a colleague.')"/>
+                    </div>
+                </div>
+
+                <t t-else="">
+                    <div t-if="g and g.fehler" class="o_cid_wa_stoerung small mx-3 mt-2" role="status"><i class="fa fa-plug me-1"/><t t-esc="g.fehler"/></div>
+
+                    <!-- messages -->
+                    <div class="o_cid_wa_verlauf flex-grow-1 overflow-auto px-3 py-2" t-ref="verlauf" t-on-scroll="scrollen" aria-live="polite">
+                        <div t-if="g and g.laedt" class="text-muted small text-center my-3"><i class="fa fa-circle-o-notch fa-spin me-1"/><t t-esc="tx('Loading…')"/></div>
+                        <div t-elif="g and !(g.verlauf or []).length" class="text-muted small text-center my-4">
+                            <t t-esc="tx('No messages with this number yet. A new conversation starts with an approved template.')"/>
+                        </div>
+                        <t t-foreach="zeilen" t-as="zl" t-key="zl.key">
+                            <div t-if="zl.trenner" class="o_cid_wa_tag"><span t-esc="zl.trenner"/></div>
+                            <t t-set="m" t-value="zl.m"/>
+
+                            <div t-if="m and m.richtung === 'int' and m.art === 'crm'" class="o_cid_wa_marke small">
+                                <i class="fa fa-check me-1"/><t t-esc="m.text"/><t t-if="m.von"> · <t t-esc="m.von"/></t> · <t t-esc="uhr(m.zeit)"/>
+                            </div>
+                            <div t-elif="m and m.richtung === 'int'" class="o_cid_wa_notiz">
+                                <div class="o_cid_wa_etikett" t-esc="m.art === 'uebergabe' ? tx('Hand-over · team only') : tx('Note · team only')"/>
+                                <div class="o_cid_wa_text_n" t-esc="m.text"/>
+                                <div class="o_cid_wa_fuss"><t t-if="m.von"><t t-esc="m.von"/> · </t><t t-esc="uhr(m.zeit)"/></div>
+                            </div>
+                            <div t-elif="m" class="o_cid_wa_n d-flex gap-2" t-att-class="{ 'o_cid_wa_aus': m.richtung === 'aus', 'o_cid_wa_fehl': m.zustand === 'failed', 'o_cid_wa_weg': m.art === 'geloescht' }">
+                                <span class="o_cid_wa_avatar flex-shrink-0" t-esc="avatar(m)"/>
+                                <div class="overflow-hidden flex-grow-1">
+                                    <div class="o_cid_wa_wer">
+                                        <span class="fw-bold" t-esc="wer(m)"/>
+                                        <span class="o_cid_wa_zeit ms-2" t-esc="uhr(m.zeit)"/>
+                                        <span t-if="m.art === 'vorlage'" class="o_cid_wa_label ms-2" t-esc="tx('Template')"/>
+                                        <span t-if="m.art === 'abwesend'" class="o_cid_wa_label ms-2" t-esc="tx('Automatic')"/>
+                                        <span t-if="m.bearbeitet" class="text-muted small ms-2" t-esc="tx('edited')"/>
+                                        <span t-if="haken(m)" class="o_cid_wa_haken ms-2" t-att-class="{ 'o_cid_wa_gelesen': m.zustand === 'read' }" t-att-title="hakenTitel(m)" t-esc="haken(m)"/>
+                                    </div>
+                                    <div t-if="m.zitat" class="o_cid_wa_zitat small" t-esc="m.zitat.geloescht ? tx('This message was deleted.') : (m.zitat.text or '')"/>
+                                    <t t-if="m.medien">
+                                        <t t-if="abspielbar(m)">
+                                            <t t-set="url" t-value="lokal.bilder[m.medien.id]"/>
+                                            <div t-if="url === '-'" class="text-muted small" t-esc="tx('The file is no longer available.')"/>
+                                            <div t-elif="!url" class="o_cid_wa_bild o_cid_wa_bild_leer"><i class="fa fa-circle-o-notch fa-spin"/></div>
+                                            <img t-elif="m.medien.anzeige === 'bild'" class="o_cid_wa_bild" t-att-src="url" t-att-alt="tx('Image')" t-on-click="() => this.dateiOeffnen(m)"/>
+                                            <audio t-elif="m.medien.anzeige === 'ton'" class="o_cid_wa_ton" controls="controls" preload="metadata" t-att-src="url"/>
+                                            <video t-else="" class="o_cid_wa_bild" controls="controls" preload="metadata" t-att-src="url"/>
+                                        </t>
+                                        <button t-else="" type="button" class="btn btn-sm btn-light o_cid_wa_datei" t-on-click="() => this.dateiOeffnen(m)">
+                                            <i class="fa fa-file-o me-1"/><t t-esc="m.medien.name or m.medien.anzeige or tx('File')"/>
+                                        </button>
+                                    </t>
+                                    <div t-if="text(m)" class="o_cid_wa_text_n" t-att-class="{ 'fst-italic text-muted': m.art === 'geloescht' }" t-esc="text(m)"/>
+                                    <div t-if="m.reaktionen and m.reaktionen.length" class="o_cid_wa_reaktionen"><span t-foreach="m.reaktionen" t-as="e" t-key="e_index" t-esc="e"/></div>
+                                    <div t-if="m.zustand === 'failed'" class="o_cid_wa_fehlzeile small">
+                                        <i class="fa fa-exclamation-circle me-1"/><t t-esc="tx('Not delivered')"/><t t-if="m.grund">: <t t-esc="m.grund"/></t>
+                                        <button t-if="!m.medien and m.art !== 'vorlage' and darfAntworten" type="button" class="btn btn-link btn-sm p-0 ms-2 align-baseline" t-on-click="() => this.erneut(m)" t-esc="tx('Send again')"/>
+                                    </div>
+                                </div>
+                            </div>
+                        </t>
+                    </div>
+
+                    <!-- writing -->
+                    <div class="o_cid_wa_schreiben border-top px-3 py-2">
+                        <div t-if="g and g.mitlesen" class="o_cid_wa_hinweis small mb-2">
+                            <i class="fa fa-eye me-1"/><t t-esc="tx('You are reading along. Only the person responsible replies to the customer - notes for the team are possible.')"/>
+                        </div>
+
+                        <!-- the 24-hour window is closed: a template instead of free text -->
+                        <t t-if="modus === 'wa' and g and g.fenster and !fensterOffen and !g.laedt">
+                            <div class="o_cid_wa_vorlagenbox">
+                                <div class="small mb-2">
+                                    <i class="fa fa-lock me-1"/>
+                                    <t t-esc="tx('The customer last wrote more than 24 hours ago. WhatsApp then only allows an approved template; as soon as the customer replies, you can write freely again.')"/>
+                                </div>
+                                <button t-if="!g.vorlagen" type="button" class="btn btn-sm btn-primary" t-on-click="vorlagenZeigen" t-esc="tx('Choose a template')"/>
+                                <div t-elif="g.vorlagen.laedt" class="text-muted small"><i class="fa fa-circle-o-notch fa-spin me-1"/><t t-esc="tx('Loading…')"/></div>
+                                <div t-elif="!g.vorlagen.ok or !sendbareVorlagen.length" class="text-muted small" t-esc="g.vorlagen.grund or tx('No template can be sent right now.')"/>
+                                <t t-else="">
+                                    <select class="form-select form-select-sm mb-2" t-on-change="vorlageNachName">
+                                        <option t-foreach="sendbareVorlagen" t-as="v" t-key="v.name + '|' + v.sprache" t-att-value="v.name + '|' + v.sprache"
+                                                t-att-selected="lokal.vorlage and lokal.vorlage.name === v.name and lokal.vorlage.sprache === v.sprache" t-esc="vorlageName(v)"/>
+                                    </select>
+                                    <t t-if="lokal.vorlage">
+                                        <div t-foreach="lokal.vorlage.platzhalter" t-as="p" t-key="p" class="mb-1">
+                                            <input type="text" class="form-control form-control-sm" t-att-value="lokal.werte[p]"
+                                                   t-att-placeholder="(lokal.vorlage.beispiele and lokal.vorlage.beispiele[p]) ? tx('e.g.') + ' ' + lokal.vorlage.beispiele[p] : '{{' + p + '}}'"
+                                                   t-att-aria-label="'{{' + p + '}}'"
+                                                   t-on-input="(ev) => this.wert(p, ev)"/>
+                                        </div>
+                                        <div class="o_cid_wa_vorschau_box small my-2" t-esc="vorschau"/>
+                                        <button type="button" class="btn btn-sm btn-primary" t-att-disabled="vorlageFehlt or lokal.sendet" t-on-click="vorlageSenden">
+                                            <i t-if="lokal.sendet" class="fa fa-circle-o-notch fa-spin me-1"/><t t-esc="tx('Send template')"/>
+                                        </button>
+                                        <span t-if="vorlageFehlt" class="text-muted small ms-2" t-esc="tx('Please fill in every field.')"/>
+                                    </t>
+                                </t>
+                                <button type="button" class="btn btn-link btn-sm p-0 mt-2 d-block" t-on-click="() => this.setzeModus('notiz')" t-esc="tx('Write a note for the team instead')"/>
+                            </div>
+                        </t>
+
+                        <t t-else="">
+                            <div class="d-flex gap-1 mb-1 o_cid_wa_modus" role="tablist">
+                                <button t-if="darfAntworten" type="button" role="tab" class="btn btn-sm" t-att-class="modus === 'wa' ? 'btn-success' : 'btn-light'" t-att-aria-selected="modus === 'wa' ? 'true' : 'false'" t-on-click="() => this.setzeModus('wa')"><i class="fa fa-whatsapp me-1"/><t t-esc="tx('WhatsApp to') + ' ' + titel"/></button>
+                                <button type="button" role="tab" class="btn btn-sm" t-att-class="modus === 'notiz' ? 'btn-warning' : 'btn-light'" t-att-aria-selected="modus === 'notiz' ? 'true' : 'false'" t-on-click="() => this.setzeModus('notiz')"><i class="fa fa-sticky-note-o me-1"/><t t-esc="tx('Note for the team')"/></button>
+                            </div>
+                            <div t-if="lokal.datei" class="o_cid_wa_anhang small mb-1">
+                                <i class="fa fa-paperclip me-1"/><t t-esc="lokal.datei.name"/>
+                                <button type="button" class="btn btn-link btn-sm p-0 ms-2" t-on-click="dateiWeg" t-att-aria-label="tx('Remove')"><i class="fa fa-times"/></button>
+                            </div>
+                            <div class="o_cid_wa_eingabe d-flex align-items-end gap-1" t-att-class="{ 'o_cid_wa_eingabe_notiz': modus === 'notiz' }">
+                                <div t-if="modus === 'wa'" class="position-relative o_cid_wa_menue">
+                                    <button type="button" class="btn btn-sm btn-link text-reset" t-att-title="tx('Text blocks')" t-att-aria-label="tx('Text blocks')" t-on-click.stop="() => this.menue('bausteine')"><i class="fa fa-bookmark-o"/></button>
+                                    <div t-if="lokal.menue === 'bausteine'" class="dropdown-menu show shadow o_cid_wa_dropdown o_cid_wa_oben">
+                                        <div t-if="!s.bausteine" class="dropdown-item-text text-muted small"><i class="fa fa-circle-o-notch fa-spin"/></div>
+                                        <div t-elif="!s.bausteine.length" class="dropdown-item-text text-muted small" t-esc="tx('No text blocks yet. They are maintained in the Caller ID portal.')"/>
+                                        <button t-else="" t-foreach="s.bausteine" t-as="b" t-key="b_index" type="button" class="dropdown-item text-wrap" t-on-click="() => this.baustein(b)">
+                                            <div class="fw-bold small" t-esc="b.titel"/>
+                                            <div class="text-muted small text-truncate" t-esc="b.text"/>
+                                        </button>
+                                    </div>
+                                </div>
+                                <button t-if="modus === 'wa'" type="button" class="btn btn-sm btn-link text-reset" t-att-title="tx('Send image or document')" t-att-aria-label="tx('Send image or document')" t-on-click="dateiWaehlen"><i class="fa fa-paperclip"/></button>
+                                <input t-ref="datei" type="file" class="d-none" accept="image/jpeg,image/png,application/pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt" t-on-change="dateiGewaehlt"/>
+                                <textarea t-ref="text" class="form-control form-control-sm o_cid_wa_feld" rows="1"
+                                          t-att-placeholder="modus === 'notiz' ? tx('Note - only the team sees it') : (lokal.datei ? tx('Caption (optional)') : tx('Message'))"
+                                          t-att-value="lokal.text" t-on-input="tippen" t-on-keydown="taste"/>
+                                <button type="button" class="btn btn-sm" t-att-class="modus === 'notiz' ? 'btn-warning' : 'btn-success'"
+                                        t-att-disabled="lokal.sendet or (!lokal.text.trim() and !lokal.datei)" t-on-click="senden"
+                                        t-att-title="modus === 'notiz' ? tx('Save note') : tx('Send')" t-att-aria-label="modus === 'notiz' ? tx('Save note') : tx('Send')">
+                                    <i t-att-class="lokal.sendet ? 'fa fa-circle-o-notch fa-spin' : 'fa fa-paper-plane'"/>
+                                </button>
+                            </div>
+                            <div class="o_cid_wa_tipp text-muted mt-1" t-esc="tx('Enter sends · Shift+Enter new line')"/>
+                        </t>
+                    </div>
+                </t>
+            </t>
+        </div>
+    </t>
+
+    <!-- ============================================================ -->
+    <!-- Top bar                                                       -->
+    <!-- ============================================================ -->
+    <t t-name="callerid_webex_calling.WaSystray">
+        <div t-if="s.frei" class="o_cid_wa_systray">
+            <button type="button" class="o_nav_entry btn btn-link position-relative" t-on-click="klick"
+                    t-att-title="s.offen ? s.offen + ' ' + tx('unread WhatsApp messages') : 'WhatsApp'" aria-label="WhatsApp">
+                <i class="fa fa-whatsapp fa-lg" t-att-class="{ 'text-warning': s.stoerung }"/>
+                <span t-if="s.offen" class="o_cid_wa_systray_badge badge rounded-pill" t-esc="s.offen > 99 ? '99+' : s.offen"/>
+            </button>
+        </div>
+    </t>
+
+    <!-- ============================================================ -->
+    <!-- Discuss: the conversation instead of Discuss' own content     -->
+    <!-- ============================================================ -->
+    <t t-inherit="mail.Discuss" t-inherit-mode="extension">
+        <xpath expr="//DiscussContent" position="before">
+            <WaGespraech t-if="!ui.isSmall and callerWa.aktiv"/>
+        </xpath>
+        <xpath expr="//DiscussContent" position="attributes">
+            <attribute name="t-if">!ui.isSmall and !callerWa.aktiv</attribute>
+        </xpath>
+    </t>
+
+    <!-- mobile: tab "WhatsApp" -->
+    <t t-inherit="mail.MessagingMenu.content" t-inherit-mode="extension">
+        <xpath expr="//DiscussContent" position="before">
+            <t t-if="store.discuss.activeTab === 'callerid_wa' and callerWa.frei">
+                <WaGespraech t-if="callerWa.aktiv and callerWa.nummer" mobil="true"/>
+                <div t-else="" class="d-flex flex-column flex-grow-1 overflow-auto py-2"><WaLeiste mobil="true"/></div>
+            </t>
+        </xpath>
+        <xpath expr="//DiscussContent" position="attributes">
+            <attribute name="t-if"/>
+            <attribute name="t-elif">['inbox', 'starred'].includes(store.discuss.activeTab) and ui.isSmall</attribute>
+        </xpath>
+    </t>
+
+    <!-- caller window: one line, never content -->
+    <t t-inherit="callerid_webex_calling.Popup" t-inherit-mode="extension">
+        <xpath expr="//div[hasclass('o_callerid_nummer')]" position="after">
+            <button t-if="waZeile" type="button" class="btn btn-link p-0 o_cid_wa_anrufzeile" t-att-disabled="!waKurz.darf" t-on-click="waOeffnen"
+                    t-att-title="waKurz.darf ? tx('Open in Discuss') : ''">
+                <i class="fa fa-whatsapp me-1"/><t t-esc="waZeile"/>
+                <span t-if="waKurz.darf" class="ms-1 o_cid_wa_anrufzeile_los">· <t t-esc="tx('Open in Discuss')"/></span>
+            </button>
+        </xpath>
+    </t>
+
+</templates>

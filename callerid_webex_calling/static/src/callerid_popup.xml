@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Copyright (c) 2026 Mentor GmbH, Am Hoppenhof 30a, 33104 Paderborn
+  Caller ID - https://caller-id.app
+  Published under the GNU Lesser General Public License v3.
+-->
+<templates xml:space="preserve">
+    <t t-name="callerid_webex_calling.Popup">
+        <div t-if="anruf" class="o_callerid_popup shadow" role="dialog" aria-live="polite"
+             t-att-class="'o_callerid_popup--' + anruf.zustand" t-on-mouseenter="halten">
+            <button type="button" class="btn btn-link o_callerid_zu" t-on-click="schliessen" t-att-aria-label="tx('Close')" t-att-title="tx('Close')">
+                <i class="fa fa-times"/>
+            </button>
+            <div class="o_callerid_kopf">
+                <i class="fa fa-phone me-1"/>
+                <span t-esc="kopf"/>
+            </div>
+            <div class="o_callerid_nummer" t-esc="nummer"/>
+
+            <t t-if="anruf.laedt">
+                <div class="text-muted small mt-2"><i class="fa fa-circle-o-notch fa-spin me-1"/><t t-esc="tx('Looking up the number in Odoo…')"/></div>
+            </t>
+
+            <t t-elif="einer">
+                <div class="o_callerid_name" t-esc="einer.display_name"/>
+                <div class="text-muted small" t-if="firma(einer)" t-esc="firma(einer)"/>
+                <div class="o_callerid_vorgaenge" t-if="anruf.zahlen.bereiche and anruf.zahlen.bereiche.length">
+                    <div class="o_callerid_bereich" t-foreach="anruf.zahlen.bereiche" t-as="b" t-key="b.art">
+                        <a href="#" class="o_callerid_bereich_kopf" t-on-click.prevent="() => this.liste(b.art)">
+                            <span t-esc="b.titel"/><span class="badge rounded-pill text-bg-light" t-esc="b.anzahl"/>
+                        </a>
+                        <a href="#" class="o_callerid_vorgang" t-foreach="b.eintraege" t-as="v" t-key="v.id" t-on-click.prevent="() => this.vorgang(b.art, v.id)">
+                            <span class="o_callerid_vorgang_name" t-esc="v.name"/>
+                            <span class="o_callerid_vorgang_info" t-if="v.info" t-esc="v.info"/>
+                        </a>
+                        <a href="#" class="o_callerid_alle" t-if="b.mehr" t-on-click.prevent="() => this.liste(b.art)" t-esc="tx('Show all')"/>
+                    </div>
+                </div>
+                <div class="text-muted small mt-2" t-elif="anruf.zahlen.fertig" t-esc="tx('No open matters')"/>
+                <div class="text-muted small mt-2" t-else=""><i class="fa fa-circle-o-notch fa-spin me-1"/><t t-esc="tx('Loading leads, opportunities and tickets…')"/></div>
+                <div class="o_callerid_knoepfe">
+                    <button type="button" class="btn btn-primary btn-sm" t-on-click="() => this.oeffnen(einer)" t-esc="tx('Open contact')"/>
+                    <button type="button" class="btn btn-secondary btn-sm" t-on-click="chance" t-esc="tx('New opportunity')"/>
+                    <button type="button" class="btn btn-secondary btn-sm" t-if="anruf.tickets" t-on-click="ticket" t-esc="tx('New ticket')"/>
+                </div>
+            </t>
+
+            <t t-elif="anruf.kontakte.length">
+                <div class="small mt-2" t-esc="tx('Several contacts have this number:')"/>
+                <ul class="o_callerid_liste">
+                    <li t-foreach="anruf.kontakte" t-as="k" t-key="k.id">
+                        <a href="#" t-on-click.prevent="() => this.oeffnen(k)" t-esc="k.display_name"/>
+                    </li>
+                </ul>
+            </t>
+
+            <t t-elif="anruf.unterdrueckt">
+                <div class="o_callerid_name" t-esc="tx('Number withheld')"/>
+                <div class="o_callerid_knoepfe" t-if="anruf.tickets">
+                    <button type="button" class="btn btn-secondary btn-sm" t-on-click="ticket" t-esc="tx('New ticket')"/>
+                </div>
+            </t>
+
+            <t t-elif="anruf.leads.length">
+                <div class="o_callerid_name" t-esc="leadKopf"/>
+                <div class="text-muted small" t-esc="tx('Known from the CRM, not yet a contact')"/>
+                <div class="o_callerid_vorgaenge">
+                    <div class="o_callerid_bereich">
+                        <a href="#" class="o_callerid_vorgang" t-foreach="anruf.leads" t-as="l" t-key="l.id" t-on-click.prevent="() => this.vorgang('lead', l.id)">
+                            <span class="o_callerid_vorgang_name" t-esc="leadArt(l) + ': ' + l.name"/>
+                            <span class="o_callerid_vorgang_info" t-if="l.stage_id" t-esc="l.stage_id[1]"/>
+                        </a>
+                    </div>
+                </div>
+                <div class="o_callerid_knoepfe">
+                    <button type="button" class="btn btn-primary btn-sm" t-on-click="() => this.vorgang('lead', anruf.leads[0].id)" t-esc="leadOeffnen"/>
+                    <button type="button" class="btn btn-secondary btn-sm" t-on-click="anlegen" t-esc="tx('Create contact')"/>
+                    <button type="button" class="btn btn-secondary btn-sm" t-if="anruf.tickets" t-on-click="ticket" t-esc="tx('New ticket')"/>
+                </div>
+            </t>
+
+            <t t-else="">
+                <div class="o_callerid_name" t-esc="tx('Unknown number')"/>
+                <div class="o_callerid_knoepfe">
+                    <button type="button" class="btn btn-primary btn-sm" t-on-click="anlegen" t-esc="tx('Create contact')"/>
+                    <button type="button" class="btn btn-secondary btn-sm" t-on-click="chance" t-esc="tx('New opportunity')"/>
+                    <button type="button" class="btn btn-secondary btn-sm" t-if="anruf.tickets" t-on-click="ticket" t-esc="tx('New ticket')"/>
+                </div>
+            </t>
+        </div>
+    </t>
+</templates>

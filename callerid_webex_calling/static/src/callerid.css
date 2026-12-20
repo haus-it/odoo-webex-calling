@@ -1,0 +1,123 @@
+/* Copyright (c) 2026 Mentor GmbH, Am Hoppenhof 30a, 33104 Paderborn
+ * Caller ID - https://caller-id.app
+ * Published under the GNU Lesser General Public License v3.
+ *
+ * Plain CSS on purpose: no SCSS variables, so the module never depends on
+ * the variable names of an Odoo version or a theme. Colours follow the
+ * Bootstrap CSS variables Odoo sets, with fixed fall-backs. */
+
+.o_callerid_popup {
+    position: fixed;
+    right: 16px;
+    bottom: 16px;
+    z-index: 1060;
+    width: 340px;
+    max-width: calc(100vw - 32px);
+    padding: 14px 16px 16px;
+    background: var(--bs-body-bg, #fff);
+    color: var(--bs-body-color, #212529);
+    border-radius: 10px;
+    border-left: 4px solid #F48600;
+}
+.o_callerid_popup.o_callerid_popup--verbunden { border-left-color: var(--bs-success, #28a745); }
+.o_callerid_popup.o_callerid_popup--beendet { border-left-color: #adb5bd; opacity: .92; }
+.o_callerid_popup .o_callerid_zu { position: absolute; top: 4px; right: 4px; }
+.o_callerid_popup .o_callerid_kopf { font-size: .8rem; color: var(--bs-secondary-color, #6c757d); padding-right: 24px; }
+.o_callerid_popup .o_callerid_nummer { font-size: .85rem; margin-top: 2px; }
+.o_callerid_popup .o_callerid_name { font-size: 1.15rem; font-weight: 600; margin-top: 8px; }
+.o_callerid_popup .o_callerid_vorgaenge { margin-top: 8px; font-size: .85rem; max-height: 46vh; overflow-y: auto; }
+.o_callerid_popup .o_callerid_bereich { padding: 6px 0; border-top: 1px solid var(--bs-border-color, #dee2e6); }
+.o_callerid_popup .o_callerid_bereich a { color: inherit; text-decoration: none; }
+.o_callerid_popup .o_callerid_bereich_kopf { display: flex; align-items: center; justify-content: space-between; font-weight: 600; margin-bottom: 2px; }
+.o_callerid_popup .o_callerid_vorgang { display: flex; justify-content: space-between; gap: 10px; padding: 2px 0 2px 8px; border-radius: 4px; }
+.o_callerid_popup .o_callerid_vorgang:hover .o_callerid_vorgang_name { text-decoration: underline; }
+.o_callerid_popup .o_callerid_vorgang:hover { background: var(--bs-tertiary-bg, #f1f3f5); }
+.o_callerid_popup .o_callerid_vorgang_name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.o_callerid_popup .o_callerid_vorgang_info { flex: none; color: var(--bs-secondary-color, #6c757d); }
+.o_callerid_popup .o_callerid_alle { display: inline-block; padding-left: 8px; font-size: .8rem; color: var(--bs-link-color, #017e84) !important; }
+.o_callerid_popup .o_callerid_knoepfe { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 6px; }
+.o_callerid_popup .o_callerid_liste { margin: 6px 0 0; padding-left: 18px; }
+
+.o_callerid_systray .o_callerid_panel { right: 0; left: auto; width: 280px; padding: 12px 14px; }
+.o_callerid_systray .o_callerid_panel .o_callerid_panel_titel { font-weight: 600; margin-bottom: 6px; }
+
+/* ------------------------------------------------------------------ */
+/* WhatsApp chat in Odoo Discuss (GF 20.12.2026)                       */
+/* Discuss' own look: the same rows, avatars and badges; WhatsApp only */
+/* shows in the green of the send button and the icon.                 */
+/* ------------------------------------------------------------------ */
+.o_cid_wa { --cid-wa-gruen: #25d366; --cid-wa-dunkel: #128c7e; --cid-wa-notiz: #fff8e1; --cid-wa-notiz-rand: #f0c36d; }
+.o_cid_wa .o_cid_wa_gruen, .o_cid_wa_systray .fa-whatsapp { color: var(--cid-wa-dunkel); }
+.o_cid_wa_leiste { margin-top: 4px; }
+.o_cid_wa_avatar {
+    width: 26px; height: 26px; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 600; color: #fff; background: var(--cid-wa-dunkel); text-transform: uppercase; overflow: hidden;
+}
+.o_cid_wa_avatar_gross { width: 36px; height: 36px; border-radius: 8px; font-size: 13px; }
+.o_cid_wa_zeile { font-size: .875rem; line-height: 1.3; }
+.o_cid_wa_zeile .o_cid_wa_name { opacity: .85; }
+.o_cid_wa_zeile.o_cid_wa_ungelesen .o_cid_wa_name { font-weight: 700; opacity: 1; }
+.o_cid_wa_zeile.o_cid_wa_erledigt { opacity: .6; }
+.o_cid_wa_zeit { font-size: .72rem; color: var(--bs-secondary-color, #6c757d); }
+.o_cid_wa_unter, .o_cid_wa_vorschau { font-size: .75rem; color: var(--bs-secondary-color, #6c757d); }
+.o_cid_wa_ungelesen .o_cid_wa_vorschau { color: var(--bs-body-color, #212529); }
+.o_cid_wa_filter .btn { padding: 1px 8px; font-size: .75rem; border-radius: 12px; }
+.o_cid_wa_neu .o_cid_wa_treffer { position: absolute; left: 0; right: 0; top: 100%; z-index: 20; max-height: 260px; overflow-y: auto; }
+.o_cid_wa_stoerung { background: #fff3cd; color: #664d03; border-radius: 6px; padding: 6px 8px; }
+.o_cid_wa_kompakt .o_cid_wa_kbadge { top: 2px; right: 6px; font-size: .65rem; }
+
+.o_cid_wa_pane { min-width: 0; }
+.o_cid_wa_kopf { min-height: 56px; }
+.o_cid_wa_chip { font-size: .72rem; padding: 1px 8px; border-radius: 10px; background: var(--bs-tertiary-bg, #f1f3f5); white-space: nowrap; }
+.o_cid_wa_chip_ich { background: #d1f4e0; color: #0b5a2f; }
+.o_cid_wa_chip_frei { background: #fff3cd; color: #664d03; }
+.o_cid_wa_verlauf { background: var(--bs-body-bg, #fff); }
+.o_cid_wa_tag { text-align: center; margin: 12px 0 8px; }
+.o_cid_wa_tag span { font-size: .72rem; color: var(--bs-secondary-color, #6c757d); background: var(--bs-tertiary-bg, #f1f3f5); padding: 2px 10px; border-radius: 10px; }
+.o_cid_wa_n { padding: 4px 6px; border-radius: 6px; }
+.o_cid_wa_n:hover { background: var(--bs-tertiary-bg, #f8f9fa); }
+.o_cid_wa_n.o_cid_wa_aus .o_cid_wa_avatar { background: #6c757d; }
+.o_cid_wa_wer { font-size: .85rem; }
+.o_cid_wa_text_n { white-space: pre-wrap; word-wrap: break-word; overflow-wrap: anywhere; font-size: .9rem; }
+.o_cid_wa_label { font-size: .68rem; text-transform: uppercase; letter-spacing: .03em; color: var(--cid-wa-dunkel); border: 1px solid currentColor; border-radius: 4px; padding: 0 4px; }
+.o_cid_wa_haken { font-size: .75rem; color: var(--bs-secondary-color, #6c757d); letter-spacing: -2px; }
+.o_cid_wa_haken.o_cid_wa_gelesen { color: #34b7f1; }
+.o_cid_wa_fehl .o_cid_wa_text_n { opacity: .75; }
+.o_cid_wa_fehlzeile { color: var(--bs-danger, #dc3545); margin-top: 2px; }
+.o_cid_wa_zitat { border-left: 3px solid var(--cid-wa-gruen); padding: 2px 8px; margin: 2px 0 4px; color: var(--bs-secondary-color, #6c757d); background: var(--bs-tertiary-bg, #f8f9fa); border-radius: 0 4px 4px 0; }
+.o_cid_wa_bild { display: block; max-width: 320px; max-height: 260px; border-radius: 8px; margin: 4px 0; cursor: zoom-in; }
+.o_cid_wa_bild_leer { width: 160px; height: 100px; display: flex; align-items: center; justify-content: center; background: var(--bs-tertiary-bg, #f1f3f5); color: var(--bs-secondary-color, #6c757d); cursor: default; }
+.o_cid_wa_ton { display: block; width: 280px; max-width: 100%; margin: 4px 0; }
+.o_cid_wa_datei { margin: 4px 0; }
+.o_cid_wa_reaktionen span { display: inline-block; font-size: .9rem; background: var(--bs-tertiary-bg, #f1f3f5); border-radius: 10px; padding: 0 6px; margin: 2px 2px 0 0; }
+.o_cid_wa_notiz { background: var(--cid-wa-notiz); border: 1px dashed var(--cid-wa-notiz-rand); border-radius: 8px; padding: 6px 10px; margin: 6px 0 6px 34px; }
+.o_cid_wa_etikett { font-size: .68rem; text-transform: uppercase; letter-spacing: .03em; color: #8a6d1d; font-weight: 600; }
+.o_cid_wa_fuss { font-size: .72rem; color: #8a6d1d; margin-top: 2px; }
+.o_cid_wa_marke { text-align: center; color: var(--bs-secondary-color, #6c757d); margin: 6px 0; }
+
+.o_cid_wa_schreiben { background: var(--bs-body-bg, #fff); }
+.o_cid_wa_modus .btn { padding: 1px 10px; font-size: .78rem; border-radius: 12px; }
+.o_cid_wa_feld { resize: none; max-height: 140px; min-height: 34px; }
+.o_cid_wa_eingabe_notiz .o_cid_wa_feld { background: var(--cid-wa-notiz); border-color: var(--cid-wa-notiz-rand); }
+.o_cid_wa_tipp { font-size: .7rem; }
+.o_cid_wa_hinweis { background: var(--bs-tertiary-bg, #f1f3f5); border-radius: 6px; padding: 6px 8px; }
+.o_cid_wa_vorlagenbox { background: var(--bs-tertiary-bg, #f8f9fa); border: 1px solid var(--bs-border-color, #dee2e6); border-radius: 8px; padding: 10px 12px; }
+.o_cid_wa_vorschau_box { white-space: pre-wrap; background: #e7f8ee; border-radius: 8px; padding: 8px 10px; }
+.o_cid_wa_dropdown { position: absolute; top: 100%; min-width: 220px; max-height: 300px; overflow-y: auto; z-index: 30; }
+.o_cid_wa_dropdown.o_cid_wa_oben { top: auto; bottom: 100%; left: 0; width: 320px; }
+.o_cid_wa_dropdown.dropdown-menu-end { right: 0; left: auto; }
+
+.o_cid_wa_systray .o_cid_wa_systray_badge { position: absolute; top: 2px; right: -2px; font-size: .62rem; background: var(--cid-wa-dunkel, #128c7e); color: #fff; }
+.o_cid_wa_systray { --cid-wa-dunkel: #128c7e; }
+
+.o_callerid_popup .o_cid_wa_anrufzeile { display: block; font-size: .82rem; margin-top: 4px; color: #128c7e; text-decoration: none; text-align: left; }
+.o_callerid_popup .o_cid_wa_anrufzeile:disabled { color: var(--bs-secondary-color, #6c757d); opacity: 1; }
+.o_callerid_popup .o_cid_wa_anrufzeile_los { text-decoration: underline; }
+
+/* small screens: buttons as icons, the conversation uses the full width */
+@media (max-width: 767.98px) {
+    .o_cid_wa_kopfknoepfe .o_cid_wa_text { display: none; }
+    .o_cid_wa_bild { max-width: 100%; }
+    .o_cid_wa_notiz { margin-left: 0; }
+    .o_cid_wa_dropdown.o_cid_wa_oben { width: 260px; }
+}
