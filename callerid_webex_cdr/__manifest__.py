@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # Copyright (c) 2026 Mentor GmbH, Am Hoppenhof 30a, 33104 Paderborn
-# Haus iT Caller ID - https://hausit-portal.de
+# Caller ID - https://caller-id.app
 #
 # Veroeffentlicht unter der GNU Lesser General Public License v3.
 # Siehe LICENSE im selben Verzeichnis.
@@ -32,10 +32,10 @@ Honesty note
 Cisco hands out call data for **720 hours** (30 days) only. A gap longer
 than that cannot be filled afterwards - see the README.
 """,
-    "author": "haus iT / Mentor GmbH",
-    "website": "https://www.haus-it.de",
+    "author": "Caller ID",
+    "website": "https://caller-id.app",
     # The Odoo Apps store expects an e-mail address here, not a web page.
-    "support": "callerid@haus-it.de",
+    "support": "vertrieb@haus-it.de",
     # First entry is the cover the store shows in its listing.
     "images": ["static/description/banner.png"],
     "license": "LGPL-3",
