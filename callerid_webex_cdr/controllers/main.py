@@ -59,7 +59,7 @@ class WebexController(http.Controller):
             "last_error": False,
         })
 
-        return request.redirect("/odoo/action-webex_calling.action_connection")
+        return request.redirect("/odoo/action-callerid_webex_cdr.action_connection")
 
     @http.route("/webex/lookup", type="http", auth="public", methods=["POST"],
                 csrf=False, save_session=False)
@@ -77,7 +77,7 @@ class WebexController(http.Controller):
 
         WHY A SHARED SECRET AND NOT auth="user"
         The caller is a switchboard, not a person with a session. The token
-        lives in a system parameter (``webex_calling.lookup_token``); if it
+        lives in a system parameter (``callerid_webex_cdr.lookup_token``); if it
         is not set, this endpoint stays shut rather than falling open.
 
         WHY IT RETURNS SO LITTLE
@@ -97,7 +97,7 @@ class WebexController(http.Controller):
         number = payload.get("number") or kw.get("number") or ""
 
         expected = request.env["ir.config_parameter"].sudo().get_param(
-            "webex_calling.lookup_token")
+            "callerid_webex_cdr.lookup_token")
 
         if not expected or not hmac.compare_digest(str(expected), str(token)):
             # Same answer for "no token configured", "wrong token" and

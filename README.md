@@ -98,7 +98,7 @@ their name.
 Set a shared secret once:
 
 *Settings → Technical → System Parameters* →
-`webex_calling.lookup_token` = a long random string.
+`callerid_webex_cdr.lookup_token` = a long random string.
 **Without this parameter the endpoint stays shut**, it does not fall open.
 
 ```bash
