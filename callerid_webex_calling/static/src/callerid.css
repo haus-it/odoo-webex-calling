@@ -120,4 +120,10 @@
     .o_cid_wa_bild { max-width: 100%; }
     .o_cid_wa_notiz { margin-left: 0; }
     .o_cid_wa_dropdown.o_cid_wa_oben { width: 260px; }
+    /* GF 20.12.2026 (Handy): the phone icon sits left in the bar, an anchored
+       panel ran off the left edge. On small screens it spans the screen. */
+    .o_callerid_systray .o_callerid_panel {
+        position: fixed; top: var(--o-navbar-height, 46px); left: 8px; right: 8px;
+        width: auto; max-width: none; z-index: 1060;
+    }
 }
