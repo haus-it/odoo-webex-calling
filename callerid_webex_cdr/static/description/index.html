@@ -1,178 +1,122 @@
-<section class="container">
-  <div class="row">
-    <div class="col-12 text-center" style="padding-top: 24px; padding-bottom: 8px;">
-      <h1 style="font-weight: 700;">Webex Calling Connector</h1>
-      <h4 style="color: #555555; font-weight: 400;">
-        Call records, caller matching and number lookup for Cisco Webex Calling &mdash; inside Odoo.
-      </h4>
-    </div>
-  </div>
-
-  <div class="row" style="padding-top: 16px;">
-    <div class="col-12 col-md-4" style="padding-bottom: 16px;">
-      <div class="card h-100" style="border-color: #e2e2e2;">
-        <div class="card-body">
-          <h5 class="card-title" style="font-weight: 700;">Import</h5>
-          <p class="card-text">
-            A nightly job brings the call detail records of your Webex Calling organisation into
-            Odoo. It continues from the last successful run, not from &ldquo;today&rdquo;.
-          </p>
-        </div>
-      </div>
-    </div>
-    <div class="col-12 col-md-4" style="padding-bottom: 16px;">
-      <div class="card h-100" style="border-color: #e2e2e2;">
-        <div class="card-body">
-          <h5 class="card-title" style="font-weight: 700;">Match</h5>
-          <p class="card-text">
-            Every call is matched to a contact by phone number, trying the common spellings of the
-            same number. Two contacts sharing one number produce no match &mdash; a confident wrong
-            name is worse than none.
-          </p>
-        </div>
-      </div>
-    </div>
-    <div class="col-12 col-md-4" style="padding-bottom: 16px;">
-      <div class="card h-100" style="border-color: #e2e2e2;">
-        <div class="card-body">
-          <h5 class="card-title" style="font-weight: 700;">Look up</h5>
-          <p class="card-text">
-            A token-protected endpoint answers &ldquo;who is calling?&rdquo; for a phone system or a
-            screen-pop tool: name, company and a link to the contact. Nothing else.
-          </p>
-        </div>
+<section class="oe_container">
+  <div class="oe_row oe_spaced">
+    <div class="oe_span12">
+      <h2 class="oe_slogan" style="color:#BD1D1D;">Webex Calling Connector</h2>
+      <h3 class="oe_slogan">Every Webex call in Odoo &#8211; with the right contact</h3>
+      <p class="oe_mt32" style="text-align:center;font-size:18px;">
+        Call history, caller matching and number lookup for Cisco Webex Calling.<br>
+        <b>Free</b> &#183; Odoo Community &amp; Enterprise &#183; read-only towards Webex
+      </p>
+      <div class="oe_demo oe_picture oe_screenshot" style="text-align:center;">
+        <img src="banner.png" alt="Webex Calling Connector" style="max-width:100%;">
       </div>
     </div>
   </div>
 </section>
-
-<section class="container" style="padding-top: 24px;">
-  <h2 style="font-weight: 700;">Why this module exists</h2>
-  <p>
-    Cisco publishes the APIs. What decides whether an integration works or quietly loses data is a
-    handful of facts that are hard to find. This module is mostly those facts, written down in code.
-  </p>
-  <table class="table table-bordered">
-    <thead>
-      <tr>
-        <th>The trap</th>
-        <th>What actually happens</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr>
-        <td><strong>720 hours</strong></td>
-        <td>
-          Webex serves call data for 30 days and not one hour longer. A sync that has been broken
-          for five weeks cannot be repaired afterwards. The import starts at the oldest day Cisco
-          still serves and writes to the log how many days were lost.
-        </td>
-      </tr>
-      <tr>
-        <td><strong>invalid_scope</strong></td>
-        <td>
-          Cisco rejects the entire authorisation if one requested scope is missing from your
-          integration, and does not say which one. The connection form offers a fallback that
-          authorises without queue names.
-        </td>
-      </tr>
-      <tr>
-        <td><strong>HTTP 451</strong></td>
-        <td>
-          Call data is served regionally. A European organisation asking the global endpoint is
-          turned away. The client follows the address Cisco names in its answer.
-        </td>
-      </tr>
-      <tr>
-        <td><strong>12-hour window</strong></td>
-        <td>Any query wider than 12 hours is refused. The client slices the range itself.</td>
-      </tr>
-      <tr>
-        <td><strong>One call, many rows</strong></td>
-        <td>
-          A call through a hunt group writes one row per extension that rang. The import keeps the
-          rows and marks which of them belong together.
-        </td>
-      </tr>
-      <tr>
-        <td><strong>Originating and terminating</strong></td>
-        <td>
-          These describe the call leg, not the business direction. Swap them and every
-          reachability figure built on top is inverted.
-        </td>
-      </tr>
-    </tbody>
-  </table>
-</section>
-
-<section class="container" style="padding-top: 16px;">
-  <h2 style="font-weight: 700;">What it deliberately does not do</h2>
-  <ul>
-    <li>It never writes to Webex. Every requested scope is read-only.</li>
-    <li>It does not record audio and does not read message content.</li>
-    <li>
-      It does not compute performance ratings for employees. Call counts say who reached how many
-      customers, not who works well.
-    </li>
-    <li>It needs no activation key and calls no service other than Cisco Webex.</li>
-  </ul>
-</section>
-
-<section class="container" style="padding-top: 16px;">
-  <h2 style="font-weight: 700;">Set up in five steps</h2>
-  <ol>
-    <li>
-      Create an integration in the Webex developer portal. Redirect URI:
-      <code>https://your-odoo/webex/callback</code> &mdash; Cisco compares it character for character.
-    </li>
-    <li>
-      Tick all five scopes on the integration:
-      <code>spark-admin:calling_cdr_read</code>, <code>spark-admin:locations_read</code>,
-      <code>spark-admin:devices_read</code>, <code>spark-admin:people_read</code>,
-      <code>spark-admin:telephony_config_read</code>.
-    </li>
-    <li>
-      In Control Hub, the account you authorise with needs administrator rights and, under
-      Analytics, the role &ldquo;Webex Calling CDR API Access&rdquo;. A role only takes effect in a
-      new token.
-    </li>
-    <li>
-      In Odoo, open <em>Webex Calling &rarr; Configuration &rarr; Webex connections</em>, enter
-      client id and secret and press <strong>Connect with Webex</strong>. The sign-in happens at
-      Cisco; the Webex password is never asked for and never stored.
-    </li>
-    <li>Press <strong>Import now</strong>. The first import reaches back 30 days at most.</li>
-  </ol>
-</section>
-
-<section class="container" style="padding-top: 16px;">
-  <h2 style="font-weight: 700;">Good to know</h2>
-  <div class="row">
-    <div class="col-12 col-md-6">
-      <ul>
-        <li>Works on Odoo Community and Enterprise.</li>
-        <li>Depends only on <code>base</code>, <code>mail</code> and <code>phone_validation</code>.</li>
-        <li>One Python dependency: <code>requests</code>.</li>
-      </ul>
+<section class="oe_container oe_dark">
+  <div class="oe_row oe_spaced">
+    <h3 class="oe_slogan">What your team gets</h3>
+    <div class="oe_span4">
+      <h4>&#128203; Complete call history</h4>
+      <p>A nightly job brings the call detail records of your Webex Calling organisation into Odoo. It continues from the last successful run, not from &#8220;today&#8221; &#8211; no gaps after a weekend or a holiday.</p>
     </div>
-    <div class="col-12 col-md-6">
-      <ul>
-        <li>The lookup endpoint stays shut until you set its token.</li>
-        <li>Licensed LGPL-3, like Odoo itself. Free of charge.</li>
-        <li>Requires a Cisco Webex Calling organisation with administrator access.</li>
+    <div class="oe_span4">
+      <h4>&#128100; The right contact for every call</h4>
+      <p>Every call is matched to a contact by phone number, trying the common spellings of the same number. Two contacts sharing one number produce no match &#8211; a confident wrong name is worse than none.</p>
+    </div>
+    <div class="oe_span4">
+      <h4>&#128269; &#8220;Who is calling?&#8221;</h4>
+      <p>A token-protected endpoint answers for a phone system or a screen-pop tool: name, company and a link to the contact. Nothing else.</p>
+    </div>
+  </div>
+</section>
+<section class="oe_container">
+  <div class="oe_row oe_spaced">
+    <h3 class="oe_slogan">Even better together</h3>
+    <div class="oe_span12">
+      <p style="max-width:820px;margin:0 auto;font-size:16px;text-align:center;">
+        This connector fills Odoo with the <b>history</b> of your Webex calls.
+        For the <b>live</b> side &#8211; the caller window the moment Webex rings, click to call and WhatsApp Business in Odoo Discuss &#8211;
+        add the free app <a href="https://apps.odoo.com/apps/modules/19.0/callerid_webex_calling"><b>Webex Calling for Odoo</b></a> by Caller ID.
+      </p>
+    </div>
+  </div>
+</section>
+<section class="oe_container oe_dark">
+  <div class="oe_row oe_spaced">
+    <h3 class="oe_slogan">Built on what Cisco does not tell you</h3>
+    <div class="oe_span12">
+      <p style="max-width:820px;margin:0 auto 16px;font-size:16px;text-align:center;">
+        Cisco publishes the APIs. Whether an integration works or quietly loses data depends on a handful of facts that are hard to find. This module has them built in.
+      </p>
+      <table class="table table-striped" style="max-width:900px;margin:0 auto;">
+        <thead><tr><th>The trap</th><th>What the connector does</th></tr></thead>
+        <tbody>
+          <tr><td><b>720 hours</b></td><td>Webex serves call data for 30 days and not one hour longer. The import starts at the oldest day Cisco still serves and writes to the log how many days were lost.</td></tr>
+          <tr><td><b>invalid_scope</b></td><td>Cisco rejects the whole authorisation if one scope is missing and does not say which. The connection form offers a fallback that authorises without queue names.</td></tr>
+          <tr><td><b>HTTP 451</b></td><td>Call data is served regionally; a European organisation asking the global endpoint is turned away. The client follows the address Cisco names in its answer.</td></tr>
+          <tr><td><b>12-hour window</b></td><td>Any query wider than 12 hours is refused. The client slices the range itself.</td></tr>
+          <tr><td><b>One call, many rows</b></td><td>A call through a hunt group writes one row per extension that rang. The import keeps the rows and marks which belong together.</td></tr>
+          <tr><td><b>Originating and terminating</b></td><td>These describe the call leg, not the business direction. The connector keeps them apart, so reachability figures are not inverted.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+<section class="oe_container">
+  <div class="oe_row oe_spaced">
+    <h3 class="oe_slogan">Privacy by design</h3>
+    <div class="oe_span12">
+      <ul style="max-width:820px;margin:0 auto;font-size:16px;">
+        <li>Never writes to Webex: every requested scope is read-only.</li>
+        <li>No audio recording, no message content.</li>
+        <li>No performance ratings for employees: call counts say who reached how many customers, not who works well.</li>
+        <li>No activation key, no service in between: Odoo talks to Cisco Webex directly. The Webex password is never asked for and never stored.</li>
       </ul>
     </div>
   </div>
 </section>
-
-<section class="container" style="padding-top: 16px; padding-bottom: 32px;">
-  <h2 style="font-weight: 700;">Support</h2>
-  <p>
-    Questions and bug reports: <a href="mailto:vertrieb@haus-it.de">vertrieb@haus-it.de</a>.
-    Built and maintained by Caller ID (Mentor GmbH, Paderborn, Germany) &#8211; <a href="https://caller-id.app">caller-id.app</a>.
-  </p>
-  <p style="color: #777777; font-size: 13px;">
-    Cisco and Webex are trademarks of Cisco Systems, Inc. This module is an independent
-    integration and is not affiliated with or endorsed by Cisco.
-  </p>
+<section class="oe_container oe_dark">
+  <div class="oe_row oe_spaced">
+    <h3 class="oe_slogan">Set up in five steps</h3>
+    <div class="oe_span12">
+      <ol style="font-size:16px;max-width:820px;margin:0 auto;">
+        <li>Create an integration in the Webex developer portal. Redirect URI: <code>https://your-odoo/webex/callback</code> &#8211; Cisco compares it character for character.</li>
+        <li>Tick all five scopes: <code>spark-admin:calling_cdr_read</code>, <code>spark-admin:locations_read</code>, <code>spark-admin:devices_read</code>, <code>spark-admin:people_read</code>, <code>spark-admin:telephony_config_read</code>.</li>
+        <li>In Control Hub, the account you authorise with needs administrator rights and, under Analytics, the role &#8220;Webex Calling CDR API Access&#8221;. A role only takes effect in a new token.</li>
+        <li>In Odoo, open <em>Webex Calling &#8594; Configuration &#8594; Webex connections</em>, enter client id and secret and press <b>Connect with Webex</b>.</li>
+        <li>Press <b>Import now</b>. The first import reaches back 30 days at most.</li>
+      </ol>
+      <p style="text-align:center;margin-top:20px;">
+        Odoo Community and Enterprise &#183; depends only on <code>base</code>, <code>mail</code> and <code>phone_validation</code> &#183; one Python dependency: <code>requests</code> &#183; LGPL-3, free of charge.<br>
+        Requires a Cisco Webex Calling organisation with administrator access. The lookup endpoint stays shut until you set its token.
+      </p>
+    </div>
+  </div>
+</section>
+<section class="oe_container">
+  <div class="oe_row oe_spaced">
+    <h3 class="oe_slogan">Deutsch</h3>
+    <div class="oe_span12">
+      <p style="max-width:820px;margin:0 auto;font-size:16px;">
+        <b>Jedes Webex-Gespr&#228;ch in Odoo &#8211; beim richtigen Kontakt.</b>
+        Der Connector holt jede Nacht die Anrufdaten Ihrer Webex-Calling-Organisation nach Odoo, l&#252;ckenlos ab dem letzten erfolgreichen Lauf,
+        und ordnet jeden Anruf &#252;ber die Rufnummer dem richtigen Kontakt zu. Er liest nur, schreibt nie in Webex, zeichnet nichts auf
+        und bewertet keine Mitarbeitenden. Kostenlos, f&#252;r Community und Enterprise.
+        Den Anrufer schon beim Klingeln sehen, per Klick w&#228;hlen und WhatsApp Business in Odoo nutzen: mit der kostenlosen App
+        <a href="https://apps.odoo.com/apps/modules/19.0/callerid_webex_calling">Webex Calling for Odoo</a> von Caller ID.
+      </p>
+    </div>
+  </div>
+</section>
+<section class="oe_container oe_dark">
+  <div class="oe_row oe_spaced">
+    <h3 class="oe_slogan">Support</h3>
+    <div class="oe_span12" style="text-align:center;font-size:16px;">
+      <p>Questions or help with the setup? Write to us &#8211; in English or German.</p>
+      <p><a href="mailto:vertrieb@haus-it.de">vertrieb@haus-it.de</a> &#183; <a href="https://caller-id.app">caller-id.app</a></p>
+      <p style="color:#777;font-size:13px;">Built and maintained by Caller ID (Mentor GmbH, Paderborn, Germany).
+        Cisco and Webex are trademarks of Cisco Systems, Inc. This module is an independent integration and is not affiliated with or endorsed by Cisco.</p>
+    </div>
+  </div>
 </section>

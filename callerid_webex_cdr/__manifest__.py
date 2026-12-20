@@ -6,8 +6,8 @@
 # Siehe LICENSE im selben Verzeichnis.
 {
     "name": "Webex Calling Connector",
-    "summary": "Connect Odoo to Cisco Webex Calling: import call detail "
-               "records, match callers to partners, look up numbers.",
+    "summary": "Every Webex Calling call in Odoo with the right contact: call history, "
+               "caller matching and number lookup. Read-only, free.",
     "description": """
 Webex Calling Connector
 =======================
