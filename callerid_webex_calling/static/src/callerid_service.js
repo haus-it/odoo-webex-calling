@@ -655,6 +655,20 @@ export const callerIdService = {
             browser.location.assign(href);
         }
 
+        /**
+         * How the number reaches the Webex app on this device.
+         * Windows: tel: - Webex takes it as the calling app and dials. With
+         * webextel: the Webex app on Windows only puts "tel:+49..." into its
+         * field and does not dial (GF 20.12.2026, Windows PC).
+         * Mac and phones: webextel: - on a Mac tel: opens Apple's own phone
+         * app instead of Webex; webextel:<number> dials there (measured
+         * 03.11.2026 with the Caller ID browser extension).
+         */
+        function webexSchema() {
+            const ua = String((browser.navigator && browser.navigator.userAgent) || "");
+            return /Windows/i.test(ua) && !/Windows Phone/i.test(ua) ? "tel:" : "webextel:";
+        }
+
         async function waehlen(nummer, href) {
             let r;
             let d = null;
@@ -686,7 +700,7 @@ export const callerIdService = {
                 return;
             }
             if (d && d.uebergabe === "webex" && d.ziel) {
-                rueckfall(`webextel:${d.ziel}`);
+                rueckfall(`${webexSchema()}${d.ziel}`);
                 return;
             }
             if (grund === "nummer") {

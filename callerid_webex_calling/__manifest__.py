@@ -37,7 +37,7 @@ Caller ID; Odoo shows only what Caller ID allows the user to see.
     "images": ["static/description/banner.png"],
     "license": "LGPL-3",
     "category": "Productivity/Telephony",
-    "version": "19.0.1.3.3",
+    "version": "19.0.1.3.4",
     "depends": ["web", "contacts", "mail"],
     "assets": {
         "web.assets_backend": [
