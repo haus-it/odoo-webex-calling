@@ -7,7 +7,8 @@
 {
     "name": "Webex Calling for Odoo",
     "summary": "Connect Odoo with the Webex Calling cloud phone system: "
-               "see who is calling, click to call, log every call in the CRM.",
+               "see who is calling, click to call, log every call in the CRM - "
+               "plus WhatsApp Business in Odoo Discuss.",
     "description": """
 Webex Calling for Odoo
 ======================
